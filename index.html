@@ -108,9 +108,9 @@ td+td{white-space:nowrap}
 <main id="app"><h1>Curling-Statistik</h1><p class="mut">Spiele werden geladen …</p></main>
 <nav id="nav" aria-label="Hauptnavigation"></nav>
 <div id="toast" role="status" hidden></div>
-<script src="config.js?20261227002506"></script>
+<script src="config.js?20261227003731"></script>
 <script>if(!window.CURLING?.projectId){document.querySelector("main").innerHTML="<h1>Curling-Statistik</h1><p>Die App wird gerade eingerichtet.</p>";document.querySelector("nav").hidden=true;window.stop()}</script>
-<script src="web.js?20261227002506"></script>
+<script src="web.js?20261227003731"></script>
 <script>
 /* ---------- Rechnen (ohne Oberfläche) ---------- */
 const POS=[["L","Lead"],["S","Second"],["T","Third"],["K","Skip"]],TYP=["Hit","Draw","Guard"];
@@ -253,7 +253,7 @@ const pSel=id=>{const l=people(),c=curP()?.[0];return`<label>Spieler<select id="
 // Nur die Steine dieser Person, dazu die gleiche Position beim Gegner
 const only=(g,k)=>{const ps=played(g,k),o={...g};for(const f of["sw","sg","tw","tg","pw"])if(g[f])o[f]=Object.fromEntries(ps.filter(p=>g[f][p]).map(p=>[p,g[f][p]]));return o};
 const noNames=o=>!POS.some(([p])=>o?.[p]?.name);
-const stone=(r,s=40)=>{const c={S:"#d3222a",N:"#f0b400",U:"#8c98aa"}[r];return`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#6d7683"/><circle cx="20" cy="20" r="16.5" fill="#99a2ae"/><circle cx="20" cy="20" r="11.5" fill="${c}"/><text x="20" y="25.4" text-anchor="middle" font-size="15" font-weight="700" fill="${r==="S"?"#fff":"#1c1500"}" font-family="Barlow,sans-serif">${r}</text></svg>`};
+const stone=(r,s=40)=>{const c={S:"#17803d",N:"#d3222a",U:"#8c98aa"}[r];return`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#6d7683"/><circle cx="20" cy="20" r="16.5" fill="#99a2ae"/><circle cx="20" cy="20" r="11.5" fill="${c}"/><text x="20" y="25.4" text-anchor="middle" font-size="15" font-weight="700" fill="${r==="U"?"#1c1500":"#fff"}" font-family="Barlow,sans-serif">${r}</text></svg>`};
 const house=p=>`<svg viewBox="0 0 300 300" role="img" aria-label="Siegquote ${pc(p)}"><circle cx="150" cy="150" r="148" fill="var(--ring)"/><circle cx="150" cy="150" r="112" fill="var(--ice)"/><circle cx="150" cy="150" r="82" fill="var(--hr)"/><path d="M150 2V298M2 150H298" stroke="#0d1b30" stroke-opacity=".35" stroke-width="1.5"/><circle cx="150" cy="150" r="54" fill="#fff"/><text x="150" y="160" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="48" fill="#0d1b30">${pc(p)}</text><text x="150" y="180" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="15" fill="#0d1b30">Siegquote</text></svg>`;
 const cmp=(a,b,d=0,max=100)=>`<div class="cmp"><span><span class="dot w"></span>Wir</span><i style="width:${Math.max(0,a||0)/max*100}%;background:var(--w)"></i><b>${pc(a,d)}</b><span><span class="dot g"></span>Gegner</span><i style="width:${Math.max(0,b||0)/max*100}%;background:var(--g)"></i><b>${pc(b,d)}</b></div>`;
 const gameRow=g=>{const[a,b]=score(g);return`<button class="game" data-open="${esc(g.id)}"><span>${esc(g.opp)}<br><small>${dat(g.date)} · ${esc(g.ev||"ohne Turnier")}</small></span><span class="num">${a}:${b}</span>${stone(res(g))}</button>`};
