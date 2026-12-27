@@ -154,9 +154,9 @@ button.txt{padding:0}.row button.txt+button.txt{margin-left:12px}
 <main id="app"><h1>Curling-Statistik</h1><p class="mut">Spiele werden geladen …</p></main>
 <nav id="nav" aria-label="Hauptnavigation"></nav>
 <div id="toast" role="status" hidden></div>
-<script src="config.js?20261227012316"></script>
+<script src="config.js?20261227012805"></script>
 <script>if(!window.CURLING?.projectId){document.querySelector("main").innerHTML="<h1>Curling-Statistik</h1><p>Die App wird gerade eingerichtet.</p>";document.querySelector("nav").hidden=true;window.stop()}</script>
-<script src="web.js?20261227012316"></script>
+<script src="web.js?20261227012805"></script>
 <script>
 /* ---------- Rechnen (ohne Oberfläche) ---------- */
 const POS=[["L","Lead"],["S","Second"],["T","Third"],["K","Skip"]],TYP=["Hit","Draw","Guard"];
@@ -757,8 +757,8 @@ let rw0=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw0){rw0=inner
 for(const ev of["pointerdown","pointermove"])document.addEventListener(ev,e=>{if(e.target.closest?.("#entw")&&(ev==="pointerdown"||e.pointerType==="mouse"||e.buttons))return entAt(e);const b=e.target.closest?.("#bars");if(!b||(ev==="pointermove"&&e.pointerType==="touch"&&!e.buttons))return;const r=b.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*(b.children.length-1));if(i!==barSel)pick(i)});
 
 const start=async d=>{d=d||{};sais=d.sais??null;if(d.F){F=fixF(d.F);F.pw=F.pw||lineup();F.ng=F.ng||{L:"",S:"",T:"",K:""};F.von=F.von||evd(F.ev).von;F.bis=F.bis||evd(F.ev).bis;formId=d.formId;sel=F.ends.length;view="form"}else if(d.view&&d.view!=="form"){view=d.view;cur=d.cur;if(d.flt)flt={...flt,...d.flt};if(d.tab&&d.tab!=="spi")tab=d.tab;plSel=d.plSel||""}render();
- const t=setTimeout(()=>{if(!ready){err="Das Laden dauert länger als üblich. Bitte Verbindung prüfen.";if(view!=="form")render()}},10000);
- db=await(window.claude?.use?.("db")??null);if(!db){clearTimeout(t);err="Der Speicher ist hier nicht verfügbar. Bitte die App angemeldet in Claude öffnen.";if(view!=="form")render();return}
+ const lahm=()=>{if(!ready){err="Das Laden dauert länger als üblich. Bitte Verbindung prüfen.";if(view!=="form")render()}};let t=window.appLogin?0:setTimeout(lahm,10000);
+ db=await(window.claude?.use?.("db")??null);if(window.appLogin)t=setTimeout(lahm,12000);if(!db){clearTimeout(t);err="Der Speicher ist hier nicht verfügbar. Bitte die App angemeldet in Claude öffnen.";if(view!=="form")render();return}
  db.collection("games").limit(1000).onSnapshot(s=>{if(!s.docs.length&&s.metadata?.fromCache&&!ready)return;clearTimeout(t);games=order(s.docs.map(x=>({id:x.id,...x.data()})));const first=!ready;ready=true;if(view!=="form"&&!busy&&(first||view!=="team")&&!(view==="list"&&document.activeElement?.id==="q"&&!first))render()},e=>{clearTimeout(t);err=window.appLogin&&e?.code==="permission-denied"?"Der Speicher gibt die Daten noch nicht frei. In Firebase sind die Regeln für Firestore noch nicht ersetzt oder nicht veröffentlicht.":"Die Spiele konnten nicht geladen werden. Bitte die App neu öffnen.";if(!ready&&view!=="form")render()});
  db.doc("team/own").onSnapshot(s=>{if(s.exists)raw.own=s.data();if(!s.exists&&s.metadata?.fromCache)return;const n=(s.exists?s.data().players:[])||[],nn=s.exists&&s.data().name||"",nc=nn!==ownT;ownT=nn;if(JSON.stringify(n)===JSON.stringify(team)){if(nc&&ready&&view!=="form"&&view!=="team")render();return}team=n.map(x=>({...x}));
   if(view==="team"){if(!T){if(ready)render()}else if(JSON.stringify(cleanT())!==JSON.stringify(team)&&!document.activeElement?.closest?.(".pl")){T=null;render()}}
