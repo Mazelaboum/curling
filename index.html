@@ -156,9 +156,9 @@ button.txt{padding:0}.row button.txt+button.txt{margin-left:12px}
 <main id="app"><h1>Curling-Statistik</h1><p class="mut">Spiele werden geladen …</p></main>
 <nav id="nav" aria-label="Hauptnavigation"></nav>
 <div id="toast" role="status" hidden></div>
-<script src="config.js?20261227023444"></script>
+<script src="config.js?20261227023815"></script>
 <script>if(!window.CURLING?.projectId){document.querySelector("main").innerHTML="<h1>Curling-Statistik</h1><p>Die App wird gerade eingerichtet.</p>";document.querySelector("nav").hidden=true;window.stop()}</script>
-<script src="web.js?20261227023444"></script>
+<script src="web.js?20261227023815"></script>
 <script>
 /* ---------- Rechnen (ohne Oberfläche) ---------- */
 const POS=[["L","Lead"],["S","Second"],["T","Third"],["K","Skip"]],TYP=["Hit","Draw","Guard"];
@@ -794,7 +794,7 @@ function pdfDraw(w,M,{W,titel,team}){const{jsPDF}=window.jspdf,doc=new jsPDF({un
  return doc}
 
 /* ---------- Anzeige ---------- */
-function renderNav(){nav.innerHTML=view==="form"?`<button data-act="cancel">Abbrechen</button><button class="pri" data-act="save"${busy?" disabled":""}>${busy?"Speichert …":"Speichern"}</button>`:[["form","Erfassen"],["home","Übersicht"],["list","Spiele"],["stats","Team-Auswertung"],["players","Spieler-Auswertung"],["team","Einstellungen"]].filter(([v])=>!RO()||v!=="form").map(([v,l])=>`<button data-go="${v}"${v==="form"?' class="pri"':""}${view===v||(v==="list"&&view==="game")?' aria-current="page"':""}${v==="team"?' aria-label="Einstellungen"':""}>${v==="team"?`<span class="lt">${l}</span><svg class="gr" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.4v3M12 18.6v3M2.4 12h3M18.6 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg>`:LANG==="fr"&&v==="stats"?'Analyse <br class="pb">équipe':LANG==="fr"&&v==="players"?'Analyse <br class="pb">joueurs':LANG==="it"&&v==="stats"?'Analisi <br class="pb">squadra':LANG==="it"&&v==="players"?'Analisi <br class="pb">giocatori':l.replace("-",'-<br class="pb">')}</button>`).join("")}
+function renderNav(){nav.innerHTML=view==="form"?`<button data-act="cancel">Abbrechen</button><button class="pri" data-act="save"${busy?" disabled":""}>${busy?"Speichert …":"Speichern"}</button>`:[["form","Erfassen"],["home","Übersicht"],["list","Spiele"],["stats","Team"],["players","Spieler"],["team","Einstellungen"]].filter(([v])=>!RO()||v!=="form").map(([v,l])=>`<button data-go="${v}"${v==="form"?' class="pri"':""}${view===v||(v==="list"&&view==="game")?' aria-current="page"':""}${v==="team"?' aria-label="Einstellungen"':""}>${v==="team"?`<span class="lt">${l}</span><svg class="gr" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.4v3M12 18.6v3M2.4 12h3M18.6 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg>`:l}</button>`).join("")}
 function render(top){document.documentElement.dataset.view=view;document.documentElement.classList.toggle("ro",RO());renderNav();if(view!=="form"&&!ready){T=null;const m=`<p${err?' class="warn"':""}>${esc(err)||"Spiele werden geladen …"}</p>${err&&window.appLogin?`<div class="row" style="margin-top:12px"><button data-act="neu">Nochmals laden</button></div>`:""}`;app.innerHTML=view==="team"?`${outHtml()}${m}${themaHtml()}${webHtml()}`:`<h1>Curling-Statistik</h1>${m}`;return}
  app.innerHTML=tmBar()+({home,list,game:detail,stats,form,players,team:teamPage})[view]();if(top)scrollTo(0,0)}
 function go(v){if(evN&&!(v==="list"&&view==="game")){evN="";q=""}fromQ=false;swAsk=null;askDel=false;askT=false;askFill=false;if(v==="team"){T=team.map(x=>({...x}));if(dl&&!RO())loadX().catch(()=>{})}if(v==="form"){const d=draft();d?.F&&!d.formId?openForm(null,d):openForm();return}if(v==="players"&&view===v)plSel="";view=v;render(true)}
