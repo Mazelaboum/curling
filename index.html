@@ -21,7 +21,7 @@ button:disabled{opacity:.45}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 input,select,textarea{width:100%;min-height:44px;font-size:16px;background:var(--bg);border:1px solid light-dark(#97a3b6,#4a5b76);border-radius:8px;padding:0 10px}
 #fw .has{background:light-dark(#e2edfb,#1a3557);border-color:light-dark(#7fa6d8,#4a78b3)}
-input:not([type=file]),select{height:44px;margin-bottom:0;-webkit-appearance:none;appearance:none}input::-webkit-date-and-time-value{text-align:left}
+input:not([type=file]),select{height:44px;margin-bottom:0;-webkit-appearance:none;appearance:none}input[type=date]{display:flex!important;align-items:center;justify-content:center;position:relative;text-align:center;line-height:normal}input::-webkit-date-and-time-value{flex:1;text-align:center;margin:0;min-height:0;height:auto}input::-webkit-datetime-edit{flex:1;text-align:center;padding:0}input::-webkit-calendar-picker-indicator{position:absolute;right:10px;margin:0}
 select{padding-right:30px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238090aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 11px center!important;background-size:12px 8px!important}
 textarea{padding:10px;min-height:84px}input.bad{border:2px solid var(--red)}input.off:not(.bad){border:2px solid #d99a00!important;background:light-dark(#ffe9a8,#574410)!important}table.eq td.off{background:light-dark(#ffe9a8,#574410);box-shadow:inset 0 0 0 2px #d99a00;border-radius:6px}.sh .no{grid-column:1/-1;margin:2px 0 0;font-size:14px}.sh .no:empty{display:none}
 label{display:block;font-size:14px;color:var(--mut)}label>*{display:block;margin-top:4px;color:var(--ink)}
@@ -156,9 +156,9 @@ button.txt{padding:0}.row button.txt+button.txt{margin-left:12px}
 <main id="app"><h1>Curling-Statistik</h1><p class="mut">Spiele werden geladen …</p></main>
 <nav id="nav" aria-label="Hauptnavigation"></nav>
 <div id="toast" role="status" hidden></div>
-<script src="config.js?20261227020641"></script>
+<script src="config.js?20261227021117"></script>
 <script>if(!window.CURLING?.projectId){document.querySelector("main").innerHTML="<h1>Curling-Statistik</h1><p>Die App wird gerade eingerichtet.</p>";document.querySelector("nav").hidden=true;window.stop()}</script>
-<script src="web.js?20261227020641"></script>
+<script src="web.js?20261227021117"></script>
 <script>
 /* ---------- Rechnen (ohne Oberfläche) ---------- */
 const POS=[["L","Lead"],["S","Second"],["T","Third"],["K","Skip"]],TYP=["Hit","Draw","Guard"];
