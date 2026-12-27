@@ -139,6 +139,7 @@ nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);justify-c
 @media(max-width:1000px){.pb{display:inline}}
 @media(max-width:560px){nav{padding-left:4px;padding-right:4px}nav button{font-size:clamp(10px,2.85vw,12px);padding:0}[data-view=form] nav button{font-size:16px}.big{gap:6px;font-size:14px}.ls th{font-size:12px}}
 .seg button{flex:1 1 0;min-width:max-content}
+.cb{margin-top:14px}.cb .lb{margin-bottom:12px}.cb .two{gap:0 40px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.chips button{flex:1 1 60px;min-width:max-content;padding:0 7px;font-size:16px;white-space:nowrap}.chips [data-pl]{flex-basis:104px}.chips [aria-pressed=true]{background:var(--blue);color:var(--on)}.fb2{grid-template-columns:1fr 1fr!important;margin-top:2px!important}.fb2 label:last-child{grid-column:auto!important}@media(min-width:760px){.fb2{column-gap:40px!important}}
 .fb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:14px 0 6px}@media(max-width:700px){.fb{grid-template-columns:1fr 1fr}.fb label:last-child{grid-column:1/-1}}
 .hs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
 .half{max-width:none}
@@ -164,9 +165,9 @@ button.txt{padding:0}.row button.txt+button.txt{margin-left:12px}
 <main id="app"><h1>Curling-Statistik</h1><p class="mut">Spiele werden geladen …</p></main>
 <nav id="nav" aria-label="Hauptnavigation"></nav>
 <div id="toast" role="status" hidden></div>
-<script src="config.js?20261227032716"></script>
+<script src="config.js?20261227112556"></script>
 <script>if(!window.CURLING?.projectId){document.querySelector("main").innerHTML="<h1>Curling-Statistik</h1><p>Die App wird gerade eingerichtet.</p>";document.querySelector("nav").hidden=true;window.stop()}</script>
-<script src="web.js?20261227032716"></script>
+<script src="web.js?20261227112556"></script>
 <script>
 /* ---------- Rechnen (ohne Oberfläche) ---------- */
 const POS=[["L","Lead"],["S","Second"],["T","Third"],["K","Skip"]],TYP=["Hit","Draw","Guard"];
@@ -435,7 +436,10 @@ const opts=(l,v,all)=>`<option value="">${all}</option>`+l.map(x=>`<option${x===
 const seg=(k,l,v)=>`<div class="seg" role="group">${l.map(([a,b])=>`<button data-set="${k}" data-v="${a}" aria-pressed="${String(a)===String(v)}">${b}</button>`).join("")}</div>`;
 const uniq=k=>[...new Set(games.map(g=>g[k]).filter(Boolean))];
 const filterBar=(l,r)=>`<div class="fb">${sSel("f-sais")}${pSel("f-pl")}<label>Turnier<select id="f-ev" data-f="ev">${opts(uniq("ev").reverse(),flt.ev,"Alle Turniere")}</select></label><label>Gegner<select id="f-opp" data-f="opp">${opts(uniq("opp").sort((a,b)=>a.localeCompare(b,"de")),flt.opp,"Alle Gegner")}</select></label><label>Zeitraum<select id="f-last" data-f="last"><option value="">Alle Spiele</option>${[5,10,20].map(n=>`<option value="${n}"${+flt.last===n?" selected":""}>Letzte ${n}</option>`).join("")}</select></label></div><p class="mut">${l.length} ${l.length===1?"Spiel":"Spiele"}: ${r.S} Siege, ${r.N} Niederlagen, ${r.U} unentschieden${r.q==null?"":`. Siegquote ${pc(r.q)}`}</p>`;
-function players(){const l=filtered(),r=record(l);return pdfHead("Spieler-Auswertung")+filterBar(l,r)+(l.length?curP()?personHtml(l):playersHtml(l):`<p style="margin-top:24px">Keine Spiele mit dieser Auswahl.${curP()?" Gezählt werden nur Spiele, in deren Aufstellung "+esc(curP()[1])+" steht.":""}</p>`)}
+// Seite «Spieler»: Spieler, Saison und Zeitraum zum Antippen, nur Turnier und Gegner als Liste
+const chips=(t,a,L,c)=>`<div class="lb"><span>${t}</span><div class="chips" role="group" aria-label="${t}">${L.map(([v,n,o])=>`<button data-${a}="${esc(v)}" aria-pressed="${String(v)===String(c)}"${o?' translate="no"':""}>${esc(n)}</button>`).join("")}</div></div>`;
+const plBar=(l,r)=>{const o=x=>{const i=POS.findIndex(([p])=>p===team.find(t=>t.id===x)?.pos);return i<0?9:i},P=people().sort((a,b)=>o(a[0])-o(b[0]));return`<div class="cb">${chips("Spieler","pl",[["","Alle Spieler"],...P.map(([k,n])=>[k,n,1])],curP()?.[0]??"")}<div class="two">${chips("Saison","cs",[...seasons().map(y=>[y,sName(y)]),["all","Alle Saisons"]],curS())}${chips("Zeitraum","cl",[["","Alle Spiele"],...[5,10,20].map(n=>[n,"Letzte "+n])],flt.last||"")}</div></div>${filterBar(l,r).replace(/<label>(Saison|Spieler|Zeitraum)<select[\s\S]*?<\/label>/g,"").replace('class="fb"','class="fb fb2"')}`};
+function players(){const l=filtered(),r=record(l);return pdfHead("Spieler-Auswertung")+plBar(l,r)+(l.length?curP()?personHtml(l):playersHtml(l):`<p style="margin-top:24px">Keine Spiele mit dieser Auswahl.${curP()?" Gezählt werden nur Spiele, in deren Aufstellung "+esc(curP()[1])+" steht.":""}</p>`)}
 function stats(){const l=filtered(),r=record(l);let h=pdfHead("Team-Auswertung")+filterBar(l,r)+(l.length?esHtml(l):"")+`<div class="tabs">${seg("tab",[["ent","Entwicklung"],["ham","Hammer"],["verl","Verlauf"],["sit","Spielstand"],["tref","Treffer"],["geg","Gegner"]],tab)}</div>`;
  if(!l.length)return h+`<p style="margin-top:24px">Keine Spiele mit dieser Auswahl.${curP()?" Gezählt werden nur Spiele, in deren Aufstellung "+esc(curP()[1])+" steht. Namen lassen sich bei jedem Spiel unter «Bearbeiten» nachtragen.":""}</p>`;
  if(curP()&&tab!=="tref")h+=`<p class="mut">Teamwerte aus den Spielen mit ${esc(curP()[1])}. Die persönlichen Quoten stehen unter «Spieler-Auswertung».</p>`;
@@ -464,7 +468,7 @@ const posTxt=(l,k)=>POS.map(([p,x])=>[x,l.filter(g=>played(g,k).includes(p)).len
 function playersHtml(l){const r=people().map(([k,n])=>[k,n,l.filter(g=>played(g,k).length)]).filter(x=>x[2].length).sort((a,b)=>b[2].length-a[2].length);if(!r.length)return`<h2>Spieler</h2><p>In dieser Auswahl hat noch kein Spiel Namen in der Aufstellung.</p>`;
  return`<h2>Alle Spieler</h2><p class="mut">Name antippen für das Profil. Sortiert nach Einsätzen, nicht nach Leistung.</p><table><tr><th>Name</th><th>Treffer</th><th>zum Gegner</th><th>Form</th></tr>${r.map(([k,n,g])=>{const x=pStat(g,k);return`<tr><td><button class="nm" data-pl="${esc(k)}">${esc(n)}</button><br><small>${posTxt(g,k)}</small></td><td><b>${pc(x.a[1])}</b><br><small>${x.a[0]||""}</small></td><td>${x.a[0]&&x.b[0]?sg(x.a[1]-x.b[1]):"–"}</td><td>${sg(x.form)}</td></tr>`}).join("")}</table><p class="mut">Zum Gegner: Unterschied zur gleichen Position beim Gegner in Prozentpunkten. Form: letzte fünf Spiele gegenüber allen davor, ab acht Spielen. Positionen haben verschiedene Aufgaben, vergleiche deshalb vor allem mit der gleichen Position.</p>`}
 function personHtml(l){const[k,n]=curP(),x=pStat(l,k),{L,q,a,b}=x,t=sTyp<0?null:sTyp,all=inS(games).filter(g=>(!flt.ev||g.ev===flt.ev)&&(!flt.opp||g.opp===flt.opp)&&!noNames(g.pw)),wo=all.filter(g=>!played(g,k).length);
- let h=`<div class="row sp"><h2>${esc(n)}</h2><button data-pl="">Alle Spieler</button></div><p>${posTxt(l,k)}</p>`;if(!a[0])return h+`<p>In diesen Spielen sind noch keine Trefferquoten erfasst.</p>`;
+ let h=`<div class="row sp"><h2>${esc(n)}</h2></div><p>${posTxt(l,k)}</p>`;if(!a[0])return h+`<p>In diesen Spielen sind noch keine Trefferquoten erfasst.</p>`;
  // Stärken: Steinarten aus Reports ab 8 Steinen, sonst Hit/Draw/Guard ab 10 Steinen, verglichen mit der gleichen Position beim Gegner
  const S=TYP.map((y,j)=>[y,pool(L,"sw",null,j),pool(L,"sg",null,j)]).filter(z=>z[1][0]>=10&&z[2][0]>=10).map(z=>[z[0],z[1][1]-z[2][1],z[1][1]]).sort((p,q)=>q[1]-p[1]),T=[0,1].map(u=>poolT(L,"tw",null,null,u)),qw=pool(L.filter(g=>res(g)==="S"),"sw"),qn=pool(L.filter(g=>res(g)==="N"),"sw");
  h+=`<div class="kpi"><span><b>${pc(a[1],1)}</b><small>Trefferquote mit ${a[0]} Steinen</small></span><span><b>${b[0]?sg(a[1]-b[1]):"–"}</b><small>Punkte zur gleichen Position beim Gegner</small></span><span><b>${sg(x.form)}</b><small>Form: letzte fünf Spiele gegenüber davor</small></span><span><b>${x.sd==null?"–":"± "+x.sd.toFixed(1)}</b><small>Schwankung von Spiel zu Spiel, kleiner ist konstanter</small></span></div>`;
@@ -859,6 +863,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(d.lang){try{localStorage.setItem("curling-sprache",d.lang)}catch(e){}const y=scrollY;setLang(d.lang);render();scrollTo(0,y);return $(`[data-lang="${d.lang}"]`)?.focus({preventScroll:true})}
  if(d.thema1){const p=d.thema1==="party";if(p)document.documentElement.dataset.thema="party";else delete document.documentElement.dataset.thema;try{localStorage.setItem("curling-thema",p?"party":"clean")}catch(e){}const y=scrollY;render();scrollTo(0,y);if(p){konfetti();gleiten();spruch("Party!")}return}
  if(d.tm!=null){if(d.tm!==TM)setTM(d.tm);return}
+ if(d.cs!=null){sais=d.cs==="all"?"all":+d.cs;barSel=null;const y=scrollY;render();return scrollTo(0,y)}if(d.cl!=null){flt.last=d.cl;barSel=null;const y=scrollY;render();return scrollTo(0,y)}
  if(d.pl!=null){plSel=d.pl;view="players";return render(true)}
  if(d.own!=null)return pickOwn(+d.own);
  if(d.rdel){const was=ranks;if(saveRanks(ranks.filter(x=>x.d!==d.rdel))){render();toast("Rang entfernt.","Rückgängig",()=>{saveRanks(was);if(view==="team")render()})}return}
