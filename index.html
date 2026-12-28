@@ -171,9 +171,9 @@ button.txt{padding:0}.row button.txt+button.txt{margin-left:12px}
 <div id="toast" role="status" hidden></div>
 <style>#stein{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}#stein::backdrop{background:var(--bg)}#fw input[readonly]{background:var(--soft);border-color:transparent}</style>
 <dialog id="stein" aria-label="Stein für Stein"></dialog>
-<script src="config.js?20261228003925"></script>
+<script src="config.js?20261228010910"></script>
 <script>if(!window.CURLING?.projectId){document.querySelector("main").innerHTML="<h1>Curling-Statistik</h1><p>Die App wird gerade eingerichtet.</p>";document.querySelector("nav").hidden=true;window.stop()}</script>
-<script src="web.js?20261228003925"></script>
+<script src="web.js?20261228010910"></script>
 <script>/*CT*/const CTCSS=`.ct{--sel:light-dark(#e2edfb,#1a3557);--r:#d3222a;--y:#f0b400;
 max-width:1360px;margin:auto;padding:10px 14px 40px;container:tafel/inline-size;color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .ct *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -200,7 +200,7 @@ max-width:1360px;margin:auto;padding:10px 14px 40px;container:tafel/inline-size;
 /* Haus */
 .ct .spiel{display:grid;gap:12px 8px;grid-template-columns:minmax(0,1fr) 54px;grid-template-areas:"o o" "e l" "s s"}.ct .eb{grid-area:e}.ct .oben{grid-area:o;container:oben/inline-size}.ct .lager{grid-area:l}.ct .seite{grid-area:s;container:seite/inline-size}
 .ct svg.eis{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;-webkit-touch-callout:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
-.ct .schau,.ct .schau .stein{cursor:default!important}.ct .stein{cursor:grab;touch-action:none;outline:none}.ct .stein .rg{fill:none}.ct .stein.wahl .rg,.ct .stein:focus-visible .rg{stroke:#0d1b30;stroke-width:4}
+.ct .schau,.ct .schau .stein{cursor:default!important}.ct .stein{cursor:grab;touch-action:none;outline:none}.ct .stein .rg{fill:none}.ct .stein.wahl .rg,.ct .stein:focus-visible .rg{stroke:#0d1b30;stroke-width:3}
 .ct .lager{display:grid;gap:4px 16px;align-content:start}.ct .lager h2{font-size:16px;margin:0 0 2px;overflow-wrap:anywhere}.ct .acht{display:flex;gap:4px;align-items:center;width:max-content;max-width:100%;min-height:36px;padding:6px 8px;margin-left:-8px;background:none;border:2px solid transparent;border-radius:10px;touch-action:none;cursor:grab}.ct .acht[aria-pressed=true]{border-color:var(--blue)}.ct .acht:disabled{opacity:1;cursor:default}
 .ct .acht i{width:16px;height:16px;border-radius:50%;border:3px solid #8b95a3;flex:none}.ct .acht .r{background:#d32229}.ct .acht .y{background:#f2b600}.ct .acht .weg{border:1px solid #b9c1cc}
 .ct-flug{position:fixed;left:0;top:0;z-index:9;pointer-events:none}
@@ -260,9 +260,9 @@ const art=(E,i)=>E.s[i].a||selbst(E,i),wer=x=>x.p??Math.min(3,Math.ceil(x.k/2)-1
 const wirkung=(E,i)=>{if(i<E.s.length-1||E.s[i].r)return E.s[i].m||[];const v=E.v||[],l=[];E.s.forEach((o,j)=>{if(j<i&&v.length>=3*j+3&&(o.x!==v[3*j]||o.y!==v[3*j+1]||(o.o?1:0)!==v[3*j+2]))l.push(j,o.x,o.y,o.o?1:0)});return l};
 // Stand nach n Steinen; blick = so viele Steine zeigt die Ansicht, null = aktueller Stand
 let blick=null;
-const standNach=(E,n)=>{if(n>=E.s.length)return E.s;const l=[];for(let i=0;i<n;i++){const x=E.s[i],g=ergebnis(E,i),m=wirkung(E,i);l.push({c:x.c,k:x.k,x:g.x,y:g.y,o:g.o});for(let q=0;q<m.length;q+=4)if(l[m[q]])Object.assign(l[m[q]],{x:m[q+1],y:m[q+2],o:!!m[q+3]})}return l};
+const standNach=(E,n)=>{if(n>=E.s.length)return E.s;const l=[];for(let i=0;i<n;i++){const x=E.s[i],g=ergebnis(E,i),m=wirkung(E,i);l.push({c:x.c,k:x.k,x:g.x,y:g.y,o:g.o});if(!m.length&&!g.o)l.forEach((o,j)=>{if(j<i&&!o.o&&Math.hypot(o.x-g.x,o.y-g.y)<2*R-.5)Object.assign(o,{x:E.s[j].x,y:E.s[j].y,o:!!E.s[j].o})});for(let q=0;q<m.length;q+=4)if(l[m[q]])Object.assign(l[m[q]],{x:m[q+1],y:m[q+2],o:!!m[q+3]})}return l};
 const zahlS=()=>blick==null?E().s.length:Math.min(blick,E().s.length),sicht=()=>blick==null?E().s:standNach(E(),zahlS());
-const schritt=d=>{let n=zahlS()+d,i=e;if(n<0){do i--;while(i>=0&&!S.ends[i].s.length);if(i<0)return;n=S.ends[i].s.length}else if(n>E().s.length){do i++;while(i<S.ends.length&&!S.ends[i].s.length);if(i>=S.ends.length)return;n=0}e=i;hand=wahl=null;blick=n>=E().s.length?null:n;zeichnen()};
+const schritt=d=>{let n=zahlS()+d,i=e;if(n<0){do i--;while(i>=0&&!S.ends[i].s.length);if(i<0)return;n=S.ends[i].s.length}else if(n>E().s.length){do i++;while(i<S.ends.length&&!S.ends[i].s.length);if(i>=S.ends.length)return;n=0}e=i;hand=wahl=null;blick=n>=E().s.length?null:n;zeichnen();if(d>0&&n>0)laufen(n);else if(d<0&&n<E().s.length)laufen(n+1,true)};
 const kann=d=>{const n=zahlS()+d;return n<0?S.ends.slice(0,e).some(x=>x.s.length):n>E().s.length?S.ends.slice(e+1).some(x=>x.s.length):true};
 const vorStein=()=>{const x=E(),l=x.s.length-1;if(l>=0&&!x.s[l].r){const m=wirkung(x,l);x.s[l].r=ergebnis(x,l);if(m.length)x.s[l].m=m}x.v=x.s.flatMap(o=>[o.x,o.y,o.o?1:0])};
 const daneben=()=>{const c=naechst();if(!c)return;merken();vorStein();E().s.push({c:c.c,k:c.k,x:0,y:BACK-30,o:true});hand=null;geaendert();zeichnen()};
@@ -302,7 +302,58 @@ const pfeil=d=>d?`<path${d==="l"?' transform="scale(-1 1)"':""} d="M-19-11A22 22
 const dreher=(x,y)=>{let l=[{x,y,w:null,u:0}];const o={d:"",add(a,b){const v=l.at(-1),dx=a-v.x,dy=b-v.y;if(Math.hypot(dx,dy)<5)return;const w=Math.atan2(dy,dx),u=v.w==null?0:Math.atan2(Math.sin(w-v.w),Math.cos(w-v.w));l.push({x:a,y:b,w,u});if(l.length>200)l.shift();
  // rückwärts: 270 Grad in einer Richtung, und die Bewegung kommt dabei fast an ihren Anfang zurück (eine zittrige gerade Bewegung ist kein Kreis)
  for(let i=l.length-1,su=0,weg=0;i>0;i--){const p=l[i],q=l[i-1];weg+=Math.hypot(p.x-q.x,p.y-q.y);if(Math.hypot(a-q.x,b-q.y)<.45*weg&&Math.abs(su)>4.3){o.d=su>0?"r":"l";l=[l.at(-1)];return}su+=p.u}}};return o};
-function steine(){nrn();const V=sicht(),n=V.length,vor=blick?standNach(E(),n-1):[],spur=vor.map((o,j)=>!o.o&&(V[j].o||Math.hypot(V[j].x-o.x,V[j].y-o.y)>3)?`<circle cx="${o.x}" cy="${o.y}" r="${R}" fill="none" stroke="${fb(o.c)}" stroke-width="2.5" stroke-dasharray="5 4"/>`:"").join("");eis.classList.toggle("schau",blick!=null);$("[data-steine]").innerHTML=spur+V.map((x,i)=>x.o?"":`<g class="stein${(blick==null?wahl===i:i===n-1)?" wahl":""}" data-i="${i}" tabindex="0" role="button" aria-label="Stein ${x.k} ${esc(name(x.c))}, Pfeiltasten verschieben, Löschtaste nimmt ihn weg" transform="translate(${x.x} ${x.y})"><circle r="27" fill="transparent"/><circle class="rg" r="18"/>${kopfSt(x.c,x.k)}</g>`).join("");lager()}
+/* Lauf eines Steins beim Blättern: Der Stein kommt von der Hogline, dreht und curlt in seine Drehrichtung (Uhrzeigersinn nach rechts, aus Sicht der Abgabe),
+   trifft den ersten bewegten Stein und rollt aus; getroffene Steine gleiten an ihren neuen Platz oder vom Eis. Gerechnet aus dem Stand vorher und nachher.
+   Zurück läuft dasselbe schnell rückwärts */
+let lauf=null;
+const stopp=()=>{if(!lauf)return;cancelAnimationFrame(lauf.id);lauf.g.remove();$("[data-steine]").removeAttribute("visibility");lauf=null};
+const MIN=2*R-.06; // kleinster erlaubter Abstand zweier Steinmitten
+const wegW=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),nor=(a,b)=>{const l=Math.hypot(a,b)||1;return[a/l,b/l]},glatt=t=>1-(1-t)**2.2;
+// Strecke aus Punkten: Ort nach Anteil 0..1 der Länge
+const strecke=P=>{const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+wegW(P[i],P[i-1]));const g=L.at(-1)||1;return{l:g,ort(t){const d=t*g;let i=1;while(i<P.length-1&&L[i]<d)i++;const a=P[i-1],b=P[i]||a,k=L[i]>L[i-1]?(d-L[i-1])/(L[i]-L[i-1]):0;return{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k}}}};
+const mitLuft=(H,g,...E)=>H.map(o=>({x:o.x,y:o.y,n:Math.max(MIN,Math.min(2*R+g,...E.filter(Boolean).map(e=>wegW(o,e)-.05)))}));
+const klar=(a,b,H)=>{const dx=b.x-a.x,dy=b.y-a.y,q=dx*dx+dy*dy;return H.every(o=>{const t=q?Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.y-a.y)*dy)/q)):0;return Math.hypot(a.x+dx*t-o.x,a.y+dy*t-o.y)>=(o.n||MIN)})};
+// Umweg um alle Steine herum: kürzester Weg auf einem Raster, danach gestrafft. von = null heisst: irgendwo an der Hogline beginnen
+const umweg=(a,b,H)=>{for(const g of[9,4,0]){const P=umweg1(a,b,mitLuft(H,g,a,b));if(P)return P}return null};
+function umweg1(von,nach,H){const G=9,X=Math.floor((B-R)/G),Y0=BACK-R,ny=Math.ceil((HOG+R-Y0)/G),nx=2*X+1,pt=i=>({x:(i%nx-X)*G,y:Y0+Math.floor(i/nx)*G}),N=nx*(ny+1),d=new Float64Array(N).fill(1e9),vv=new Int32Array(N).fill(-1),ok=new Int8Array(N),fr=i=>{if(!ok[i]){const p=pt(i);ok[i]=H.every(o=>wegW(o,p)>=Math.max(o.n||0,2*R+.5))?1:2}return ok[i]===1},eimer=[],leg=(i,k)=>{(eimer[Math.floor(k)]??=[]).push(i)};
+ for(let i=0;i<N;i++){const p=pt(i),k=wegW(p,nach);if(k<4*G&&fr(i)&&klar(p,nach,H)){d[i]=k;leg(i,k)}}
+ let zi=-1;for(let k=0;k<eimer.length&&zi<0;k++)for(const i of eimer[k]||[]){if(Math.floor(d[i])!==k)continue;const p=pt(i);if(von?wegW(p,von)<4*G&&klar(von,p,H):Math.floor(i/nx)===ny){zi=i;break}const a=i%nx,b=Math.floor(i/nx);for(let u=-1;u<2;u++)for(let w=-1;w<2;w++){if(!u&&!w||a+u<0||a+u>=nx||b+w<0||b+w>ny)continue;const j=i+u+w*nx,c=d[i]+G*Math.hypot(u,w);if(c<d[j]&&fr(j)&&klar(p,pt(j),H)){d[j]=c;vv[j]=i;leg(j,c)}}}
+ if(zi<0)return null;let P=von?[von]:[];for(let i=zi;i>=0;i=vv[i])P.push(pt(i));P.push(nach);const S=[P[0]];for(let i=0;i<P.length-1;){let j=P.length-1;while(j>i+1&&!klar(P[i],P[j],H))j--;S.push(P[j]);i=j}
+ let Q=S;for(let r=0;r<4;r++){const n=[Q[0]];for(let i=1;i<Q.length-1;i++){const a=Q[i-1],b=Q[i],c=Q[i+1],u={x:b.x*.75+a.x*.25,y:b.y*.75+a.y*.25},w={x:b.x*.75+c.x*.25,y:b.y*.75+c.y*.25};klar(u,w,H)?n.push(u,w):n.push(b)}n.push(Q.at(-1));Q=n}return Q}
+/* Lauf wie auf dem Eis: Abspiel im Hack auf der Centerline (0/HACK), 35 m vor der Tee-Line. Der Stein läuft auf einer geraden Linie vom Hack weg und
+   curlt in Drehrichtung, umso stärker, je langsamer er wird: x = Richtung·d + Curl·(d/L)^p mit d = Weg ab Hack, L = Weg bis zum Ziel. Gezeichnet wird ab der Hogline.
+   Üblich sind rund 120 cm Curl beim Draw und 50 cm beim schnelleren Hit. Gesucht ist der üblichste Curl, bei dem der Stein keinen anderen berührt */
+const HACK=3500;
+const anlauf=(z,dir,H,schnell)=>{for(const g of[9,4,0]){const P=anlauf1(z,dir,mitLuft(H,g,z),schnell);if(P)return P}return null};
+function anlauf1(z,dir,H,schnell){const A=HOG+R,L=HACK-z.y,c0=schnell?50:120,K=[];if(!dir)K.push([-1,0,3]);for(const v of dir?[dir]:[1,-1])for(let c=10;c<=(schnell?180:260);c+=10)for(const p of[3,2.4,4])K.push([Math.abs(c-(dir?c0:0))+Math.abs(p-3)*18,v*c,p]);K.sort((a,b)=>a[0]-b[0]);
+ for(const[,c,p]of K){let v=null,ok=true;const P=[];for(let i=0;i<=44&&ok;i++){const y=A+(z.y-A)*i/44,s=(HACK-y)/L,q={x:(z.x-c)*s+c*s**p,y};if(Math.abs(q.x)>B-R+.2||v&&!klar(v,q,H))ok=false;P.push(q);v=q}if(ok)return P}return null}
+function bahn(n){const F=E(),vor=standNach(F,n-1),nach=standNach(F,n),x=nach[n-1],q=F.s[n-1].d,dir=q==="r"?1:q==="l"?-1:0,bew=vor.map((o,j)=>({j,o,z:nach[j]})).filter(b=>!b.o.o&&(b.z.o||wegW(b.o,b.z)>.05)).sort((a,b)=>b.o.y-a.o.y),fest=vor.filter((o,j)=>!o.o&&!bew.some(b=>b.j===j)),lang=P=>strecke(P);
+ const rand=p=>{const a=Math.max(Math.abs(p.x)-(B-R),BACK-R-p.y,p.y-HOG-R);return a>0?Math.max(0,1-a/40):1},DU=900;
+ // Bewegung nach dem Aufprall planen: jeder Stein bekommt Weg und Start so, dass er zu keinem Zeitpunkt einen anderen berührt
+ const plane=(t1,kont)=>{const M=[...bew.map(b=>({k:b.j,a:b.o,z:b.z.o?null:b.z})),{k:-1,a:kont,z:x.o?null:x}],fertig=[];let fehl=0;const T=M.find(m=>m.k===kont.T),still=(m)=>m.z&&wegW(m.a,m.z)<.05;
+  let luft=0;const nah=(m,a,z)=>Math.max(MIN,Math.min(2*R+luft,...[m.a,m.z].filter(Boolean).flatMap(p=>[a,z].filter(Boolean).map(o=>wegW(p,o)-.05))));const passt=(f,m,t0,t9)=>{const F1=fest.map(o=>[o,nah(m,o)]),F2=fertig.map(o=>[o,nah(m,o.a,o.z)]);const st=M.filter(o=>o!==m&&!fertig.includes(o)).map(o=>[o.a,nah(m,o.a)]);for(let t=t0;t<=t9+8;t+=8){const p=f(t);if(p.a<.02)continue;for(const[o,g]of F1)if(wegW(o,p)<g)return false;for(const[o,g]of st)if(wegW(o,p)<g)return false;for(const[o,g]of F2){const r=o.f(t);if(r.a>=.02&&wegW(r,p)<g)return false}}return true};
+  const lauf1=(P,ab,raus)=>{const s=strecke(P),d=raus?Math.max(500,Math.min(1100,s.l*2.2)):Math.max(350,Math.min(DU,s.l*5));return{bis:ab+d,f:t=>{const z=Math.max(0,Math.min(1,(t-ab)/d)),p=s.ort(raus?1-(1-z)**1.25:glatt(z));return{...p,a:raus?(z>=1?0:rand(p)):1}}}};
+  const ende=()=>Math.max(t1,...fertig.map(o=>o.bis));
+  const versuch=(m,spaet)=>{const D=spaet?[ende()-t1]:[0,120,260,420,650],setz=r=>{Object.assign(m,r);fertig.push(m);return true};
+   if(still(m)){const r={bis:t1,f:()=>({...m.a,a:1})};return passt(r.f,m,t1,ende())&&setz(r)}
+   if(m.z){for(const ab of D){const r=lauf1([m.a,m.z],t1+ab);if(passt(r.f,m,t1,Math.max(r.bis,ende())))return setz(r)}if(!spaet)return false;const H=[...fest,...fertig.map(o=>o.f(1e9)).filter(p=>p.a),...M.filter(o=>o!==m&&!fertig.includes(o)).map(o=>o.a)],P=umweg(m.a,m.z,H);if(P){const r=lauf1(P,ende());if(passt(r.f,m,t1,r.bis))return setz(r)}return false}
+   const w=m===T?kont.u:m.k<0?nor(-kont.u[0]*1.4,-.7):nor(m.a.x-kont.x,Math.min(-6,m.a.y-kont.y)),w0=Math.atan2(w[1],w[0]);for(const ab of D)for(let k=0;k<=(spaet?18:m===T?6:12);k++)for(const v of k?[1,-1]:[1]){const g=w0+v*k*Math.PI/18,c=Math.cos(g),e=Math.sin(g),L=Math.min(e<-.02?(m.a.y-BACK+70)/-e:1e4,e>.02?(HOG+70-m.a.y)/e:1e4,Math.abs(c)>.02?(B+45-Math.sign(c)*m.a.x)/Math.abs(c):1e4),r=lauf1([m.a,{x:m.a.x+c*L,y:m.a.y+e*L}],t1+ab,true);if(passt(r.f,m,t1,Math.max(r.bis,ende())))return setz(r)}return false};
+  let off=[T,...M.filter(m=>m!==T)].filter(Boolean);for(const[g,sp]of[[9,false],[9,false],[4,false],[0,false],[0,false],[4,true],[0,true],[0,true]]){if(!off.length)break;luft=g;off=off.filter(m=>!versuch(m,sp))}
+  // Kein freier Weg: Der Stein blendet aus und am neuen Ort wieder ein, statt durch andere hindurchzugehen
+  const tE=ende();let bis=tE;off.forEach((m,i)=>{fehl++;const a0=t1,b0=tE+i*0+240;m.f=t=>t<b0?{...m.a,a:Math.max(0,1-(t-a0)/180)}:m.z?{...m.z,a:Math.min(1,(t-b0)/220)}:{...m.a,a:0};m.bis=b0+220;bis=m.bis;fertig.push(m)});return{M,fehl,bis:Math.max(bis,ende())}};
+ let P1=null,plan=null,ein=false,natur=true;const dauer1=P=>{const l=strecke(P).l;return bew.length?Math.max(750,l*1.45):x.o?Math.max(900,l*1.6):Math.max(900,l*2.3)};
+ if(!bew.length){const H=fest;if(!x.o){P1=anlauf(x,dir,H);if(!P1){natur=false;P1=umweg(null,x,H)}}else{for(let k=0;k<=18&&!P1;k++)for(const a of k?[k*12,-k*12]:[0])if(P1=anlauf({x:a,y:BACK-70},dir,H,true))break}if(!P1)ein=true}
+ else{let best=null,zahl=0;const uhr=performance.now();const K=[];bew.forEach((b,bi)=>{const z=b.z.o?null:nor(b.z.x-b.o.x,b.z.y-b.o.y),v=x.o?0:-Math.max(-.6,Math.min(.6,(x.x-b.o.x)/90));for(let g=-85;g<=85;g+=10){const w=g*Math.PI/180,u=[Math.sin(w),-Math.cos(w)],pw=z?1-(u[0]*z[0]+u[1]*z[1]):Math.abs(u[0]-v)*.6;K.push([pw+bi*.35+Math.abs(g)/600,b,u])}});K.sort((a,b)=>a[0]-b[0]);
+  for(const art of[0,1]){for(const[,b,u]of K){if(zahl>26||best&&performance.now()-uhr>120)break;const k={x:b.o.x-u[0]*2*R,y:b.o.y-u[1]*2*R,u,T:b.j},H=[...fest,...bew.filter(o=>o!==b).map(o=>o.o),b.o];if(Math.abs(k.x)>B-R+.2||k.y<BACK-R||!H.every(o=>wegW(o,k)>=MIN))continue;const P=art?umweg(null,k,H):anlauf(k,dir,H,true);if(!P)continue;zahl++;const t1=dauer1(P),pl=plane(t1,k);if(!best||pl.fehl<best.pl.fehl)best={P,pl,t1};if(!pl.fehl)break}if(best){if(art)natur=false;break}}
+  if(best){P1=best.P;plan=best.pl}else ein=true}
+ // Unerreichbar: kein Weg von der Hogline
+ if(ein){const t1=300,off=[...bew.map(b=>({k:b.j,a:b.o,z:b.z.o?null:b.z})),{k:-1,a:null,z:x.o?null:x}];for(const m of off)m.f=t=>t<t1?m.a?{...m.a,a:Math.max(0,1-t/220)}:{x:0,y:0,a:0}:m.z?{...m.z,a:Math.min(1,(t-t1)/250)}:{x:0,y:0,a:0};plan={M:off,bis:560,fehl:off.length}}
+ const s1=P1&&strecke(P1),t1=P1?dauer1(P1):0,dauer=plan?plan.bis:t1,mov=new Map((plan?.M||[]).map(m=>[m.k,m]));
+ return{dauer,natur:natur&&!ein&&!plan?.fehl,ersatz:plan?plan.fehl:0,weg:P1,stand(t){const l=[];vor.forEach((o,j)=>{if(o.o)return;const m=mov.get(j),p=m&&(ein||t>t1)?m.f(t):{x:o.x,y:o.y,a:1};l.push({c:o.c,k:o.k,w:0,...p})});let p,w=0;if(ein||plan&&t>t1)p=mov.get(-1).f(t);else{const z=Math.min(1,t/t1),e=bew.length||x.o?1-(1-z)**1.25:1-(1-z)**2;p=s1.ort(e);w=dir*(1-e)*-540;p.a=x.o&&!bew.length?z>=1?0:rand(p):1}l.push({c:x.c,k:x.k,w,neu:1,...p});return l}}}
+function laufen(n,rueck){stopp();if(!root.isConnected||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const b=bahn(n),v=$("[data-steine]"),g=document.createElementNS("http://www.w3.org/2000/svg","g"),d=rueck?Math.min(700,b.dauer/3):b.dauer;g.setAttribute("pointer-events","none");
+ const l=b.stand(0);g.innerHTML=l.map(q=>`<g><g>${kopfSt(q.c,q.k)}</g>${q.neu?`<circle r="13" fill="none" stroke="#0d1b30" stroke-width="3"/>`:""}</g>`).join("");const G=[...g.children];v.after(g);v.setAttribute("visibility","hidden");let t0=null;
+ const bild=z=>{if(t0==null)t0=z;const t=Math.min(1,(z-t0)/d),p=b.stand((rueck?1-t:t)*b.dauer);p.forEach((q,i)=>{G[i].setAttribute("transform",`translate(${q.x} ${q.y})`);G[i].setAttribute("opacity",q.a);G[i].firstChild.setAttribute("transform",`rotate(${q.w})`)});if(t<1)lauf.id=requestAnimationFrame(bild);else stopp()};lauf={g,id:0};bild(performance.now())}
+function steine(){stopp();nrn();const V=sicht(),n=V.length,vor=blick?standNach(E(),n-1):[],spur=vor.map((o,j)=>!o.o&&(V[j].o||Math.hypot(V[j].x-o.x,V[j].y-o.y)>3)?`<circle cx="${o.x}" cy="${o.y}" r="${R}" fill="none" stroke="${fb(o.c)}" stroke-width="2.5" stroke-dasharray="5 4"/>`:"").join("");eis.classList.toggle("schau",blick!=null);$("[data-steine]").innerHTML=spur+V.map((x,i)=>x.o?"":`<g class="stein${(blick==null?wahl===i:i===n-1)?" wahl":""}" data-i="${i}" tabindex="0" role="button" aria-label="Stein ${x.k} ${esc(name(x.c))}, Pfeiltasten verschieben, Löschtaste nimmt ihn weg" transform="translate(${x.x} ${x.y})"><circle r="27" fill="transparent"/>${kopfSt(x.c,x.k)}<circle class="rg" r="13"/></g>`).join("");lager()}
 // Rechts: kleine Steine zeigen, wie viele jedes Team noch hat. Antippen wählt das Team, Ziehen legt den nächsten Stein aufs Eis
 function lager(){const t=naechst();$(".lager").innerHTML=["w","g"].map(c=>{const n=8-sicht().filter(s=>s.c===c).length;return`<section><h2${(c==="w"?S.own:S.opp).trim()?' translate="no"':""}>${esc(name(c))}</h2><button class="acht" data-st="${c}"${n&&blick==null?"":" disabled"} aria-pressed="${blick==null&&t?.c===c}" aria-label="${esc(name(c))}, noch ${n} ${n===1?"Stein":"Steine"}">${[1,2,3,4,5,6,7,8].map(k=>`<i${k<=n?` style="background:${fb(c)}"`:` class="weg"`}></i>`).join("")}</button></section>`}).join("")}
 const pf=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0?"M15 5l-7 7 7 7":"M9 5l7 7-7 7"}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -328,18 +379,20 @@ const zeichnen=()=>{brett();steine();seite();statistik()};
 const felder=()=>{for(const i of root.querySelectorAll("[data-n]"))i.value=S[i.dataset.n]??""};
 const gehe=i=>{if(i<0||i>=S.ends.length)return;e=i;hand=null;wahl=null;blick=null;zeichnen()};
 // Steine überlappen nie: zu nahe gesetzte Steine werden an den Rand des anderen geschoben
-function platz(x,y,i){for(let k=0;k<30;k++){const o=E().s.find((s,j)=>j!==i&&!s.o&&Math.hypot(s.x-x,s.y-y)<2*R-.01);if(!o)break;let dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy);if(d<.1){dx=0;dy=d=1}x=o.x+dx/d*2*R+(k>8?Math.sin(k)*3:0);y=o.y+dy/d*2*R+(k>8?k/4:0)}return[Math.round(x*10)/10,Math.round(y*10)/10]}
+function platz(x,y,i){const L=E().s.filter((s,j)=>j!==i&&!s.o),z=v=>Math.round(v*10)/10,frei=(a,b)=>Math.abs(a)<=B-R+.1&&b>=BACK-R-.1&&b<=HOG-R+.1&&L.every(o=>Math.hypot(o.x-a,o.y-b)>=2*R);x=z(x);y=z(y);if(frei(x,y))return[x,y];
+ let b=null,d=1e9;const q=2*R+.1,pr=(a,c)=>{a=z(a);c=z(c);const e=Math.hypot(a-x,c-y);if(e<d&&frei(a,c)){d=e;b=[a,c]}};for(const o of L){const l=Math.hypot(x-o.x,y-o.y);if(l>8*R)continue;const w=l<.1?Math.PI/2:Math.atan2(y-o.y,x-o.x);for(let k=0;k<120;k++)pr(o.x+q*Math.cos(w+k*Math.PI/60),o.y+q*Math.sin(w+k*Math.PI/60))}
+ for(let r=q;!b&&r<900;r+=12)for(let k=0;k<48;k++)pr(x+r*Math.cos(k*Math.PI/24),y+r*Math.sin(k*Math.PI/24));return b||[x,y]}
 const drin=(x,y)=>Math.abs(x)<=B-R+.5&&y>=BACK-R&&y<=HOG+10+R,klemm=(x,y)=>[Math.max(R-B,Math.min(B-R,x)),Math.max(BACK-R,Math.min(HOG-R,y))];
 const eis=$("svg.eis"),ort=ev=>{const m=eis.getScreenCTM().inverse();return[m.a*ev.clientX+m.e,m.d*ev.clientY+m.f]};
 let zug=null,klickSperre=0;
-eis.addEventListener("pointerdown",ev=>{const g=ev.target.closest(".stein");if(!g||zug||ev.button||blick!=null)return;const i=+g.dataset.i,s=E().s[i],[x,y]=ort(ev);zug={i,g,id:ev.pointerId,dx:s.x-x,dy:s.y-y,x0:ev.clientX,y0:ev.clientY,los:false};try{eis.setPointerCapture(ev.pointerId)}catch(e){}});
+eis.addEventListener("pointerdown",ev=>{if(lauf)return;const g=ev.target.closest(".stein");if(!g||zug||ev.button||blick!=null)return;const i=+g.dataset.i,s=E().s[i],[x,y]=ort(ev);zug={i,g,id:ev.pointerId,dx:s.x-x,dy:s.y-y,x0:ev.clientX,y0:ev.clientY,los:false};try{eis.setPointerCapture(ev.pointerId)}catch(e){}});
 eis.addEventListener("touchstart",ev=>{if(ev.target.closest(".stein"))ev.preventDefault()},{passive:false});
 eis.addEventListener("pointermove",ev=>{if(!zug||ev.pointerId!==zug.id)return;if(!zug.los){if(Math.hypot(ev.clientX-zug.x0,ev.clientY-zug.y0)<5)return;zug.los=true;merken();zug.g.parentNode.append(zug.g)}const[a,b]=ort(ev);let x=a+zug.dx,y=b+zug.dy;zug.aus=!drin(x,y);if(!zug.aus)[x,y]=platz(...klemm(x,y),zug.i);zug.x=x;zug.y=y;zug.g.setAttribute("transform",`translate(${x} ${y})`);zug.g.style.opacity=zug.aus?.45:1});
 const los=ev=>{if(!zug||ev.pointerId!==zug.id)return;const z=zug;zug=null;klickSperre=Date.now();if(z.los){const s=E().s[z.i];if(ev.type==="pointercancel"){const v=JSON.parse(zurueck.pop());S=v.S}else if(z.aus){s.o=true;wahl=null}else{s.x=z.x;s.y=z.y;wahl=z.i}geaendert()}else wahl=wahl===z.i?null:z.i;zeichnen()};
 eis.addEventListener("pointerup",los);eis.addEventListener("pointercancel",los);
 // Aufs Eis drücken und loslassen setzt den Stein; ein Kreis dazwischen hält die Drehung fest
 let neuSt=null;
-eis.addEventListener("pointerdown",ev=>{if(neuSt||zug||blick!=null||ev.button||ev.target.closest(".stein"))return;const n=naechst();if(!n)return;neuSt={...n,id:ev.pointerId,x0:ev.clientX,y0:ev.clientY,t:Date.now(),dr:dreher(ev.clientX,ev.clientY),g:null};try{eis.setPointerCapture(ev.pointerId)}catch(e){}});
+eis.addEventListener("pointerdown",ev=>{if(lauf)return stopp();if(neuSt||zug||blick!=null||ev.button||ev.target.closest(".stein"))return;const n=naechst();if(!n)return;neuSt={...n,id:ev.pointerId,x0:ev.clientX,y0:ev.clientY,t:Date.now(),dr:dreher(ev.clientX,ev.clientY),g:null};try{eis.setPointerCapture(ev.pointerId)}catch(e){}});
 eis.addEventListener("pointermove",ev=>{const n=neuSt;if(!n||ev.pointerId!==n.id)return;for(const q of ev.getCoalescedEvents?.()||[])n.dr.add(q.clientX,q.clientY);n.dr.add(ev.clientX,ev.clientY);if(!n.g){if(Math.hypot(ev.clientX-n.x0,ev.clientY-n.y0)<8)return;n.g=document.createElementNS("http://www.w3.org/2000/svg","g");n.g.setAttribute("pointer-events","none");$("[data-steine]").append(n.g)}const[x,y]=ort(ev);n.g.setAttribute("opacity",drin(x,y)?.8:.3);n.g.setAttribute("transform",`translate(${x} ${y})`);if(n.gd!==n.dr.d){n.gd=n.dr.d;n.g.innerHTML=kopfSt(n.c,n.k)+pfeil(n.dr.d)}});
 const neuEnde=ev=>{const n=neuSt;if(!n||ev.pointerId!==n.id)return;neuSt=null;n.g?.remove();const[x,y]=ort(ev);if(ev.type==="pointercancel"||(n.g?!drin(x,y)||!n.dr.d&&ev.pointerType==="touch"&&Date.now()-n.t<250:Math.abs(x)>B||y<BACK-2*R||y>HOG+20))return;setzen(n.c,n.k,x,y,n.dr.d)};
 eis.addEventListener("pointerup",neuEnde);eis.addEventListener("pointercancel",neuEnde);
@@ -381,13 +434,14 @@ const steine0=()=>{nrn();return S.ends.flatMap((E,j)=>E.s.map((x,i)=>({e:j+1,n:i
 function testspiel(o={},rueck=false){const vorher=JSON.stringify({S,e});const z=Math.random,g=s=>s*Math.sqrt(-2*Math.log(1-z()))*Math.cos(6.2832*z()),w=l=>l[Math.floor(z()*l.length)];
  S={...neu(),...o,n:8,x:false,ends:Array.from({length:8},leerEnd)};S.ends[0].h=o.h1||w(["w","g"]);delete S.h1;
  for(e=0;e<S.ends.length;e++){
-  for(let i=0;i<16;i++){const c=dran(),k=erster(c),x={c,k,d:w(["r","l"])},s=E().s,ziel=s.filter(q=>q.c!==c&&!q.o&&imHaus(q.x,q.y)).sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y))[0],hit=ziel&&i>4&&z()<(k>2?.62:.2);vorStein();
+  for(let i=0;i<16;i++)for(let v=0;v<12;v++){const alt=JSON.stringify(E()),c=dran(),k=erster(c),x={c,k,d:w(["r","l"])},s=E().s,ziel=s.filter(q=>q.c!==c&&!q.o&&imHaus(q.x,q.y)).sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y))[0],hit=ziel&&i>4&&z()<(k>2?.62:.2);vorStein();
    if(hit){const f=z();if(f<.72){const t=[ziel.x,ziel.y];if(f<.6)ziel.o=true;else{const a=6.2832*z(),n=platz(...klemm(ziel.x+90*Math.cos(a),ziel.y-60-30*z()),s.indexOf(ziel));[ziel.x,ziel.y]=n}
      s.push(x);[x.x,x.y]=platz(...klemm(t[0]+g(28),t[1]+g(22)),s.length-1);if(z()<.22)x.o=true}else{x.a="hit";x.o=true;x.x=0;x.y=BACK-30;s.push(x)}}
-   else{const guard=i<4&&z()<.65;s.push(x);if(!guard&&z()<.07){x.a="draw";x.o=true;x.x=0;x.y=BACK-30}else{[x.x,x.y]=platz(...klemm(guard?g(55):g(48),guard?330+g(55):g(62)),s.length-1);const a=selbst(E(),i);if(guard&&a==="draw")x.a="guard";if(!guard&&a==="guard")x.a="draw"}}}
+   else{const guard=i<4&&z()<.65;s.push(x);if(!guard&&z()<.07){x.a="draw";x.o=true;x.x=0;x.y=BACK-30}else{[x.x,x.y]=platz(...klemm(guard?g(55):g(48),guard?330+g(55):g(62)),s.length-1);const a=selbst(E(),i);if(guard&&a==="draw")x.a="guard";if(!guard&&a==="guard")x.a="draw"}}
+   if(v<11&&!bahn(E().s.length).natur){S.ends[e]=JSON.parse(alt);continue}break}
   const l=lage(),y=E();y.t=l?l.t:"b";y.p=l?Math.min(l.n,8):0;if(e===S.ends.length-1&&e<10&&summe("w")===summe("g"))S.ends.push(leerEnd())}
  e=Math.max(0,letztes());zurueck=rueck?[vorher]:[];hand=wahl=blick=null;bau="";felder();geaendert();zeichnen()}
-laden(spiel);return{lesen,laden,testspiel,steine:steine0,standNach:(j,n)=>standNach(S.ends[j],n),aktionen:$("[data-aktionen]")}}/*CTE*/</script>
+laden(spiel);return{lesen,laden,testspiel,bahn:(j,n)=>{const a=e;e=j;const b=bahn(n);e=a;return b},steine:steine0,standNach:(j,n)=>standNach(S.ends[j],n),aktionen:$("[data-aktionen]")}}/*CTE*/</script>
 <script>
 /* ---------- Rechnen (ohne Oberfläche) ---------- */
 const POS=[["L","Lead"],["S","Second"],["T","Third"],["K","Skip"]],TYP=["Hit","Draw","Guard"];
