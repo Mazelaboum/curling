@@ -1,0 +1,33 @@
+name: Rangliste
+on:
+  schedule:
+    - cron: "24 4 * * 2" # Dienstag früh, die Quelle erneuert jeweils am Montag
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write # nur für den letzten Schritt
+concurrency: rangliste
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser einrichten
+        run: |
+          cd dienst
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Rangliste holen
+        run: node dienst/raenge.mjs
+        env:
+          RAENGE_PASSWORT: ${{ secrets.RAENGE_PASSWORT }}
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung aus, das hält ihn aktiv
+      - name: Zeitplan aktiv halten
+        if: always()
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/raenge.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
