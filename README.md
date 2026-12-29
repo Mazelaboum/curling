@@ -1,4 +1,4 @@
-# Curling-Statistik
+# Apprava Curling
 
 Web-App für den Coach: Curling-Spiele erfassen und auswerten.
 
