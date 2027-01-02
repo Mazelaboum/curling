@@ -246,9 +246,9 @@ button.txt{padding:0}.row button.txt+button.txt{margin-left:12px}
 <div id="toast" role="status" hidden></div>
 <style>#stein{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}#stein::backdrop{background:var(--bg)}#fw input[readonly]{background:var(--soft);border-color:transparent}</style>
 <dialog id="stein" aria-label="Stein für Stein"></dialog>
-<script src="config.js?20270102162429"></script>
+<script src="config.js?20270102170944"></script>
 <script>if(!window.CURLING?.projectId){document.querySelector("main").innerHTML="<h1>Apprava Curling</h1><p>Die App wird gerade eingerichtet.</p>";document.querySelector("nav").hidden=true;window.stop()}</script>
-<script src="web.js?20270102162429"></script>
+<script src="web.js?20270102170944"></script>
 <script>/*CT*/const CTCSS=`.ct{--sel:light-dark(#e2edfb,#1a3557);--r:#d3222a;--y:#f0b400;
 max-width:1360px;margin:auto;padding:10px 14px 40px;container:tafel/inline-size;color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .ct *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -914,15 +914,15 @@ laden(spiel);return{springe,stromKnopf:`<button data-strom="zeig" aria-pressed="
    steine(bild,haus) → [{c,x,y,w}] Farbe, Lage in cm wie auf der Tafel (Tee 0/0, Hogline unten), Winkel des Griffs in Grad (0 bis 180)
    brett(bild,haus) → {oben,unten,hammer,ends:[{t,p}]}  Scoreboard über dem Video, t = Farbe des Teams */
 const stromSicht=(()=>{
-const LINSE={K:.0453,ay:.0534,v0:.573,s:179.8}; // Verzerrung der Hallenkamera, in Hausradien ab Bildmitte
-const linseZ=(u,v)=>{const y=v+LINSE.v0,f=(1+LINSE.K*(u*u+y*y))/(1+LINSE.ay*y),y0=LINSE.v0,f0=(1+LINSE.K*y0*y0)/(1+LINSE.ay*y0);return[u*f*LINSE.s,(y*f-y0*f0)*LINSE.s]};
+const LINSE={K:.0489,ay:.0482,v0:.573,s:176.1,ty:.0154}; // Verzerrung der Hallenkamera, in Hausradien ab Bildmitte; ty: das Tee liegt etwas neben der Mitte des Aussenkreises. Geeicht an den Ringen (61/122/183 cm) und den Seitenlinien
+const linseZ=(u,v)=>{const y=v+LINSE.v0,f=(1+LINSE.K*(u*u+y*y))/(1+LINSE.ay*y),y0=LINSE.v0+LINSE.ty,f0=(1+LINSE.K*y0*y0)/(1+LINSE.ay*y0);return[u*f*LINSE.s,(y*f-y0*f0)*LINSE.s]};
 const farbe=(r,g,b)=>{const a=Math.max(r,g,b),i=Math.min(r,g,b),d=a-i,s=a?d/a:0,v=a/255;if(s<.35||v<.2)return"";const h=d?(a===r?((g-b)/d+6)%6:a===g?(b-r)/d+2:(r-g)/d+4)*60:0;return h>=36&&h<=72&&s>.43&&v>.43?"y":h>=196&&h<=250&&s>.5?"b":(h<=20||h>=340)&&s>.45&&v>.22?"r":h>=90&&h<=170?"n":""};
 const lein=document.createElement("canvas"),L=lein.getContext("2d",{willReadFrequently:true}),hol=(q,sx,sy,sw,sh,w,h)=>{lein.width=w;lein.height=h;L.imageSmoothingQuality="high";L.drawImage(q,sx,sy,sw,sh,0,0,w,h);return L.getImageData(0,0,w,h)},mass=q=>[q.videoWidth||q.naturalWidth||q.width,q.videoHeight||q.naturalHeight||q.height];
 // Zusammenhängende Flächen einer Maske
 function flaechen(M,w,h,min){const o=[],st=new Int32Array(w*h);for(let i=0;i<w*h;i++){if(M[i]!==1)continue;let n=0,k=0,sx=0,sy=0,x0=w,x1=0,y0=h,y1=0;st[n++]=i;M[i]=2;const P=[];while(n){const j=st[--n],x=j%w,y=(j-x)/w;k++;sx+=x;sy+=y;P.push(j);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(x&&M[j-1]===1)M[j-1]=2,st[n++]=j-1;if(x<w-1&&M[j+1]===1)M[j+1]=2,st[n++]=j+1;if(y&&M[j-w]===1)M[j-w]=2,st[n++]=j-w;if(y<h-1&&M[j+w]===1)M[j+w]=2,st[n++]=j+w}if(k>=min)o.push({k,x:sx/k,y:sy/k,x0,x1,y0,y1,P})}return o}
 // Mildere Farben für die Ringe: überbelichtet ist Rot nur noch rosa, im Schatten ist Blau fast schwarz
 const ringFarbe=(r,g,b)=>{const a=Math.max(r,g,b),i=Math.min(r,g,b),d=a-i,s=a?d/a:0;if(s<.12||a<26)return"";const h=(a===r?((g-b)/d+6)%6:a===g?(b-r)/d+2:(r-g)/d+4)*60;return(h<=20||h>=330)&&a>70?"r":h>=205&&h<=255&&s>.19?"b":""};
-function haeuser(q,fa=farbe){const[W,H]=mass(q),f=Math.min(1,1000/Math.max(W,H)),w=Math.round(W*f),h=Math.round(H*f),D=hol(q,0,0,W,H,w,h).data,F=new Array(w*h),M=new Uint8Array(w*h);for(let i=0;i<w*h;i++){F[i]=fa(D[4*i],D[4*i+1],D[4*i+2]);if(F[i]==="r")M[i]=1}
+function haeuser(q,fa=farbe,mehr=1){const[W,H]=mass(q),f=Math.min(1,1000/Math.max(W,H)),w=Math.round(W*f),h=Math.round(H*f),D=hol(q,0,0,W,H,w,h).data,F=new Array(w*h),M=new Uint8Array(w*h);if(mehr>1)for(let i=0;i<D.length;i++)D[i]*=mehr;for(let i=0;i<w*h;i++){F[i]=fa(D[4*i],D[4*i+1],D[4*i+2]);if(F[i]==="r")M[i]=1}
  const an=(x,y)=>x<0||y<0||x>=w||y>=h?null:F[Math.round(y)*w+Math.round(x)],o=[];
  for(const a of flaechen(M,w,h,120)){const b=a.x1-a.x0+1,c=a.y1-a.y0+1;if(b<18||b/c>1.35||c/b>1.35||a.k<.5*b*c)continue;let x=(a.x0+a.x1)/2,y=(a.y0+a.y1)/2,r=(b+c)/4,R=3*r;
   // Aussenrand des blauen Rings: Kreis durch die Randpunkte, Ausreisser (Steine, Spieler) fallen weg
@@ -938,20 +938,29 @@ function ausschnitt(q,k){const s=k.R/182.9,x=k.x-200*s,y=k.auf<0?k.y-OBEN*s:k.y-
 // Dunkle Hallenbilder aufhellen, bis das Eis zwischen den Ringen so hell ist wie üblich
 function hell(D,k){const cx=200*PX,cy=(k.auf<0?OBEN:220)*PX,E=[];for(let t=0;t<48;t++)for(const q of[75,92,108]){const x=Math.round(cx+q*PX*Math.cos(t*Math.PI/24)),y=Math.round(cy+q*PX*Math.sin(t*Math.PI/24)),i=4*(y*BR+x);E.push(Math.max(D[i],D[i+1],D[i+2]))}const m=E.sort((a,b)=>a-b)[E.length*.6|0];if(m>=168||m<50)return D;const p=.78,g=Math.min(1.6,185/(255*(m/255)**p)),T=Uint8ClampedArray.from({length:256},(_,v)=>255*(v/255)**p*g);for(let i=0;i<D.length;i++)if(i%4<3)D[i]=T[D[i]];return D}
 function steine(q,k,farben){const linse=k.sy?(u,v)=>[u*182.9,v*182.9]:linseZ;const[x,y,w0,h0]=ausschnitt(q,k),I=hol(q,x,y,w0,h0,BR,HO),D=hell(I.data,k),w=BR,h=HO,cx=200*PX,cy=(k.auf<0?OBEN:220)*PX,r=14.55*PX,F=new Array(w*h),o=[];for(let i=0;i<w*h;i++)F[i]=farbe(D[4*i],D[4*i+1],D[4*i+2]);
- // Dunkle Deckel (Stufe 56) gelten nur vor dem Haus auf weissem Eis, dort liegt das Haus im Schatten der Kamera
+ // Dunkle Deckel (Stufe 56) gelten im Haus nur mit klarem Granitring, der selber nicht blau oder rot ist
  // Blau und Rot liegen auch auf blauem und rotem Eis: mehrere Helligkeitsstufen trennen den Deckel vom Ring
  // Ist an dieser Stelle (cm) sicher kein Stein? Farbe des Eises und der Ringe muss zu sehen sein, ein Spieler davor gilt als verdeckt
  o.leer=(X,Y)=>{const sg=k.auf<0?1:-1;let u=-X/182.9,v=-Y/182.9;for(let i=0;i<7;i++){const[a,b]=linse(u,v);u+=(-X-a)/182.9;v+=(-Y-b)/182.9}const mx=cx+sg*u*182.9*PX,my=cy+sg*v*182.9*PX;let g=0,n=0;for(const q of[5,10.8,12.2,13.6])for(let t=0;t<16;t++){const ax=q*Math.cos(t*Math.PI/8),ay=q*Math.sin(t*Math.PI/8),px=Math.round(mx+ax*PX),py=Math.round(my+ay*PX);if(px<0||py<0||px>=w||py>=h)continue;const D0=Math.hypot(X-ax*sg,Y-ay*sg);if([15,61,122,183].some(e=>Math.abs(D0-e)<5))continue;const i=py*w+px,m=Math.max(D[4*i],D[4*i+1],D[4*i+2]),so=D0<15||D0>61&&D0<122||D0>183?"":D0<61?"r":"b";n++;const l=Math.min(D[4*i],D[4*i+1],D[4*i+2]),bl=D[4*i+2]===m&&m-D[4*i]>=m*.25&&m-D[4*i]>9&&m<125,gr=m<140&&(m-l)/(m||1)<.42&&!bl;if(D0<15?!gr&&m>60:so?!gr&&(F[i]===so&&m<170||so==="b"&&bl||m>125&&D[4*i+(so==="b"?2:0)]===m&&F[i]===""):F[i]===""&&m>135)g++}return n>6?g/n:0};
  for(const c of farben||["y","b"])for(const hs of c==="b"||c==="r"?[56,84,100,116,134,155]:[0]){const M=new Uint8Array(w*h);for(let i=0;i<w*h;i++)if(F[i]===c&&Math.max(D[4*i],D[4*i+2])>=hs)M[i]=1;
   // kleine Lücken (Griff) schliessen
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!M[i]&&(M[i-1]===1&&M[i+1]===1||M[i-w]===1&&M[i+w]===1))M[i]=3}for(let i=0;i<w*h;i++)if(M[i]===3)M[i]=1;
-  for(const a of flaechen(M,w,h,30)){const b=a.x1-a.x0+1,e=a.y1-a.y0+1,q1=Math.max(b,e)/2;if(q1<.35*r||q1>1.02*r||Math.min(b,e)/Math.max(b,e)<.4||a.k<.42*b*e)continue;const x=(a.x0+a.x1)/2,y=(a.y0+a.y1)/2;if(hs===56&&(y-cy)*(k.auf<0?-1:1)<205*PX)continue;
+  for(const a of flaechen(M,w,h,30)){const b=a.x1-a.x0+1,e=a.y1-a.y0+1,q1=Math.max(b,e)/2;if(q1<.35*r||q1>1.02*r||Math.min(b,e)/Math.max(b,e)<.4||a.k<.42*b*e)continue;const x=(a.x0+a.x1)/2,y=(a.y0+a.y1)/2;
    // grauer Granit rund um den Deckel
-   let g=0,n=0;for(let t=0;t<48;t++){const u=x+.86*r*Math.cos(t*Math.PI/24),v=y+.86*r*Math.sin(t*Math.PI/24);if(u<0||v<0||u>=w||v>=h)continue;const i=4*(Math.round(v)*w+Math.round(u)),m=Math.max(D[i],D[i+1],D[i+2]),l=Math.min(D[i],D[i+1],D[i+2]);n++;if(m<140&&(m?(m-l)/m:0)<.46)g++}if(n<24||g/n<.36)continue;if(hs===56&&(a.k<.6*b*e||g/n>.9))continue; // dunkle Kleidung
+   let g=0,n=0,ton=0;for(let t=0;t<48;t++){const u=x+.86*r*Math.cos(t*Math.PI/24),v=y+.86*r*Math.sin(t*Math.PI/24);if(u<0||v<0||u>=w||v>=h)continue;const i=4*(Math.round(v)*w+Math.round(u)),m=Math.max(D[i],D[i+1],D[i+2]),l=Math.min(D[i],D[i+1],D[i+2]);n++;if(m<140&&(m?(m-l)/m:0)<.46)g++;if(hs&&(c==="b"?D[i+2]-D[i+1]:D[i]-Math.max(D[i+1],D[i+2]))>.12*m)ton++}if(n<24||g/n<.36)continue;
+   // Spiegelung auf dem Ring: rundum ist es weiter blau oder rot statt grau
+   if(ton/n>.6&&g/n<.93&&(q1<.6*r||g/n<.62))continue;if(hs===56&&((y-cy)*(k.auf<0?-1:1)<205*PX?a.k<.57*b*e||g/n<.8||ton/n>.3||q1<.52*r:a.k<.6*b*e||g/n>.9&&ton/n>.3))continue; // dunkle Kleidung
    // Griff: Achse der Helligkeitsabweichung im Deckel
    const rr=q1*.8;let s=0,z=0;const V=[];for(let v=-Math.ceil(rr);v<=rr;v++)for(let u=-Math.ceil(rr);u<=rr;u++){if(u*u+v*v>rr*rr)continue;const X=Math.round(x+u),Y=Math.round(y+v);if(X<0||Y<0||X>=w||Y>=h)continue;const i=4*(Y*w+X),l=D[i]*.3+D[i+1]*.59+D[i+2]*.11;V.push([u,v,l]);s+=l;z++}s/=z;let xx=0,yy=0,xy=0,sg=0;for(const p of V)sg+=(p[2]-s)**2;sg=Math.sqrt(sg/z);for(const[u,v,l]of V){const d=Math.max(0,Math.abs(l-s)-sg);xx+=d*u*u;yy+=d*v*v;xy+=d*u*v}const st=Math.hypot(xx-yy,2*xy)/(xx+yy||1),W=(Math.atan2(2*xy,xx-yy)*90/Math.PI+180)%180;
-   const T=Math.min(b,e)/Math.max(b,e)<.72;if(T&&(c==="b"||c==="r")&&g/n<.65)continue;const[X,Y]=linse((x-cx)/PX/182.9,(y-cy)/PX/182.9*(k.auf<0?1:-1));const N={c,px:x,py:y,q1,x:Math.round(-X*10)/10*(k.auf<0?1:-1),y:Math.round(-Y*10)/10,w:st>.12?W:null,teil:Math.min(b,e)/Math.max(b,e)<.72||q1<.52*r,q:g/n},A=o.findIndex(p=>Math.hypot(p.px-x,p.py-y)<1.2*r);if(A<0)o.push(N);else if((N.q>.9?1:N.q)*q1>(o[A].q>.9?1:o[A].q)*o[A].q1)o[A]=N}}
+   const T=Math.min(b,e)/Math.max(b,e)<.72;if(T&&(c==="b"||c==="r")&&g/n<.65)continue;const N={c,px:x,py:y,q1,w:st>.12?W:null,teil:Math.min(b,e)/Math.max(b,e)<.72||q1<.52*r,q:g/n},A=o.findIndex(p=>Math.hypot(p.px-x,p.py-y)<1.2*r);if(A<0)o.push(N);else if((N.q>.9?1:N.q)*q1>(o[A].q>.9?1:o[A].q)*o[A].q1)o[A]=N}}
+ // Genaue Mitte: Kreis an den Rand des Granits legen. Der farbige Deckel ist im Video oft etwas versetzt
+ for(const s of o){if(!s.teil)[s.px,s.py]=granit(D,w,h,s.px,s.py);const[X,Y]=linse((s.px+.5-cx)/PX/182.9,(s.py+.5-cy)/PX/182.9*(k.auf<0?1:-1));s.x=Math.round(-X*10)/10*(k.auf<0?1:-1);s.y=Math.round(-Y*10)/10}
  return o}
+const KREIS=Array.from({length:40},(_,t)=>[Math.cos(t*Math.PI/20),Math.sin(t*Math.PI/20)]);
+function granit(D,w,h,x0,y0){const P=(x,y,o)=>{x=Math.max(0,Math.min(w-1.01,x));y=Math.max(0,Math.min(h-1.01,y));const a=x|0,b=y|0,p=x-a,q=y-b,i=4*(b*w+a),j=i+4*w;for(let c=0;c<3;c++)o[c]=(D[i+c]*(1-p)+D[i+4+c]*p)*(1-q)+(D[j+c]*(1-p)+D[j+4+c]*p)*q},A=[0,0,0],B=[0,0,0];
+ const wert=(x,y,R)=>{let s=0,n=0;for(const[u,v]of KREIS){const X=x+u*(R+.9),Y=y+v*(R+.9);if(X<0||Y<0||X>=w||Y>=h)continue;P(X,Y,A);P(x+u*(R-.9),y+v*(R-.9),B);s+=Math.min(90,Math.abs(A[0]-B[0])+Math.abs(A[1]-B[1])+Math.abs(A[2]-B[2]));n++}return n<28?0:s/n-1.2*((x-x0)**2+(y-y0)**2)};
+ let b=[-1e9],m=0,z=0;for(let R=12.2;R<14.3;R+=.5)for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){const s=wert(x0+u,y0+v,R);m+=s;z++;if(s>b[0])b=[s,x0+u,y0+v,R]}if(b[0]<22||b[0]<1.25*m/z)return[x0,y0];
+ for(const d of[.5,.25]){const[,x,y,R]=b;for(const v of[-d,0,d])for(const u of[-d,0,d])for(const e of[-d,0,d]){const s=wert(x+u,y+v,R+e);if(s>b[0])b=[s,x+u,y+v,R+e]}}return[b[1],b[2]]}
 /* Scoreboard: Name / Punkte / graue Zeile mit den Endnummern / Punkte / Name. Die grauen Ziffern 1 bis 8 dienen gleich als Muster */
 const NULLM="00111100"+"01111110"+"11100111"+"11000011"+"11000011"+"11000011"+"11000011"+"11000011"+"11000011"+"11100111"+"01111110"+"00111100";
 function zeichen(D,w,x0,x1,y0,y1,hell){const h=y1-y0,b=x1-x0,V=new Float32Array(b*h);let a=1e9,z=0;for(let y=0;y<h;y++)for(let x=0;x<b;x++){const i=4*((y+y0)*w+x+x0),l=D[i]*.3+D[i+1]*.59+D[i+2]*.11;V[y*b+x]=l;a=Math.min(a,l);z=Math.max(z,l)}const m=Float32Array.from(V).sort()[V.length>>1],M=new Uint8Array(b*h),s=hell?(z-m)*.5:(m-a)*.5;if(s<18)return[];for(let i=0;i<V.length;i++)if(hell?V[i]-m>s:m-V[i]>s)M[i]=1;
@@ -1003,7 +1012,7 @@ function brett(q,k,br){const[W,H]=mass(q),x0=Math.max(0,k.x-br*k.R),x1=Math.min(
  return null}
 // Kameras wie in Luzern zeigen das Haus nur 1/1.483 so hoch wie breit, sonst ohne Verzerrung: Bild strecken, k.sy merkt sich den Faktor
 const SY=1.483,hoch=document.createElement("canvas"),bild=(q,k)=>{if(!k.sy)return q;const[W,H]=mass(q),h=Math.round(H*k.sy);if(hoch.width!==W||hoch.height!==h){hoch.width=W;hoch.height=h}hoch.getContext("2d",{willReadFrequently:true}).drawImage(q,0,0,W,h);return hoch};
-const finde=q=>{const l=haeuser(q);if(l.length<2)for(const k of haeuser(q,ringFarbe))if(!l.some(o=>Math.hypot(o.x-k.x,o.y-k.y)<o.R))l.push(k);l.sort((a,b)=>a.y-b.y||a.x-b.x);return l.length?l:haeuser(bild(q,{sy:SY})).map(k=>({...k,sy:SY}))};
+const finde=q=>{const l=haeuser(q);if(l.length<2)for(const k of haeuser(q,ringFarbe))if(!l.some(o=>Math.hypot(o.x-k.x,o.y-k.y)<o.R))l.push(k);l.sort((a,b)=>a.y-b.y||a.x-b.x);if(!l.length)for(const m of[1.5,2.3]){const d=haeuser(q,farbe,m);if(d.length)return d}return l.length?l:haeuser(bild(q,{sy:SY})).map(k=>({...k,sy:SY}))};
 return{haeuser:finde,steine:(q,k,f)=>steine(bild(q,k),k,f),brett:(q,k)=>{const g={x:k.x,y:k.y/(k.sy||1),R:k.R,Ry:k.R/(k.sy||1)};/* Halbe Breite des Scoreboards in Hausradien: je nach Breite der Seite */let u=null;for(const b of[1.09,1.55,1.84,1.7]){const r=brett(q,g,b);if(r&&!r.unklar)return r;u??=r}return u},ausschnitt,bild,mass,BR}})();/*CTE*/</script>
 <script>
 /* ---------- Rechnen (ohne Oberfläche) ---------- */
